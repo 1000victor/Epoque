@@ -54,14 +54,12 @@ export default function LoginScreen({ navigation }) {
   return (
     <LinearGradient
       colors={["#a32540", "#ff00f7", "#5747ec"]}
-      // locations={[0, 0.25, 0.75, 1]}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 0 }}
       style={{ flex: 1 }}
     >
       <LinearGradient
         colors={["#ffffff00", "#1a0036"]}
-        // locations={[0, 0.25, 0.75, 1]}
         start={{ x: 0, y: 0 }}
         end={{ x: 0, y: 0.6 }}
         style={{ flex: 1 }}

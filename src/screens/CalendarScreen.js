@@ -285,7 +285,10 @@ export default function CalenderScreen({ route, navigation }) {
                 { width: null },
                 pressed && { backgroundColor: "#34148b" },
               ]}
-              onPress={() => setShowDatePicker(true)}
+              onPress={() => {
+                setDatePickerDate(sunday);
+                setShowDatePicker(true);
+              }}
             >
               <Text style={styles.dateRangeText}>
                 {weekdays[0].toDateString() +
@@ -332,7 +335,7 @@ export default function CalenderScreen({ route, navigation }) {
                 value={datePickerDate}
                 mode="date"
                 is24Hour={true}
-                display="inline"
+                display="default"
                 onChange={datePicker}
               />
             )}
