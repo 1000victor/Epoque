@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { firebase_auth } from "../firebaseConfig";
 import { LinearGradient } from "expo-linear-gradient";
+import { useFonts, Caveat_400Regular } from "@expo-google-fonts/caveat";
 
 export default function LoginScreen({ navigation }) {
   const [email, setEmail] = useState("");
@@ -28,6 +29,14 @@ export default function LoginScreen({ navigation }) {
       console.log(error.message);
       alert(error.message);
     }
+  }
+  /* fonts */
+  const [fontsLoaded] = useFonts({
+    Caveat: Caveat_400Regular,
+  });
+
+  if (!fontsLoaded) {
+    return null;
   }
 
   async function handleSignIn() {
@@ -143,6 +152,7 @@ const styles = StyleSheet.create({
     marginBottom: 24,
     textAlign: "center",
     color: "white",
+    fontFamily: "Caveat",
   },
   input: {
     height: 40,
