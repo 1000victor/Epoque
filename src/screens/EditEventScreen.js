@@ -269,7 +269,7 @@ export default function EditEventScreen({ navigation, route }) {
         latitudeDelta: 0.01,
         longitudeDelta: 0.01,
       },
-      500,
+      500
     );
   }, [lastAddedCoord]);
 
@@ -297,7 +297,14 @@ export default function EditEventScreen({ navigation, route }) {
                 justifyContent: "space-around",
               }}
             >
-              <Text style={{ fontWeight: "bold", color: "#eee" }}>Title: </Text>
+              <Text
+                style={{
+                  fontWeight: "bold",
+                  color: "#eee",
+                }}
+              >
+                Title:
+              </Text>
               <TextInput
                 style={[styles.textinput, { flex: 1 }]}
                 onChangeText={(text) => {
@@ -443,7 +450,6 @@ export default function EditEventScreen({ navigation, route }) {
             )}
             <Text
               style={{
-                textAlign: "center",
                 fontWeight: "bold",
                 color: "#eee",
               }}

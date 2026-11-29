@@ -71,11 +71,11 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     padding: 5,
-    borderColor: "white",
+    borderColor: "rgba(255,255,255,0.27)",
     borderWidth: 1,
     color: "white",
     borderRadius: 40,
-    backgroundColor: "#1D1D1D",
+    backgroundColor: "rgba(0,0,0,0.27)",
     width: 200,
     alignSelf: "center",
   },
