@@ -72,7 +72,7 @@ export default function LoginScreen({ navigation }) {
           >
             Époque
           </Text>
-          <Text style={[styles.header, { fontSize: 16, fontStyle: "italic" }]}>
+          <Text style={[styles.header, { fontSize: 20, fontStyle: "italic" }]}>
             Episodic memories are saved here
           </Text>
 
@@ -148,11 +148,14 @@ const styles = StyleSheet.create({
     // backgroundColor: "#0F0F0F",
   },
   header: {
-    fontSize: 42,
+    fontSize: 50,
     marginBottom: 24,
     textAlign: "center",
     color: "white",
     fontFamily: "Caveat",
+    textShadowColor: "rgba(0, 0, 0)",
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 6,
   },
   input: {
     height: 40,
