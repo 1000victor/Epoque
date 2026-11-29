@@ -10,6 +10,8 @@ import {
   Pressable,
   FlatList,
   Modal,
+  AppState,
+  StyleSheet,
 } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as Location from "expo-location";
@@ -20,8 +22,24 @@ import { resolveWebView } from "expo/src/dom/webview-wrapper.ts";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+function getTimeGradient() {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 10) {
+    return "#D98A55";
+  } else if (hour >= 10 && hour < 16) {
+    return "#426DCC";
+  } else if (hour >= 16 && hour < 20) {
+    return "#C45B68";
+  } else {
+    return "#6551B8";
+  }
+}
+
 export default function CalenderScreen({ route, navigation }) {
   const user = route.params?.foundUser;
+  const [cornerColor, setCornerColor] = useState(getTimeGradient);
+
   const [sunday, setSunday] = useState(() => {
     const date = new Date();
     date.setDate(date.getDate() - date.getDay());
@@ -39,6 +57,27 @@ export default function CalenderScreen({ route, navigation }) {
   const [datePickerDate, setDatePickerDate] = useState(() => {
     return new Date(sunday);
   });
+
+  useEffect(() => {
+    const updateGradient = () => {
+      setCornerColor(getTimeGradient());
+    };
+
+    updateGradient();
+
+    const interval = setInterval(updateGradient, 60000);
+
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        updateGradient();
+      }
+    });
+
+    return () => {
+      clearInterval(interval);
+      subscription.remove();
+    };
+  }, []);
 
   // Weather codes provided by openmeteo api
   const weatherCode = {
@@ -269,9 +308,58 @@ export default function CalenderScreen({ route, navigation }) {
   return (
     <SafeAreaView
       edges={["bottom"]}
-      style={{ flex: 1, backgroundColor: "#0A0A0A" }}
+      style={{ flex: 1, backgroundColor: "#080019" }}
     >
-      <View style={styles.container}>
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "65%",
+        }}
+      >
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+          }}
+        >
+          <LinearGradient
+            colors={[
+              `${cornerColor}CC`,
+              `${cornerColor}88`,
+              `${cornerColor}33`,
+              "rgba(8, 0, 25, 0)",
+            ]}
+            locations={[0, 0.25, 0.55, 0.85]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+
+          <LinearGradient
+            colors={[
+              "rgba(8, 0, 25, 0)",
+              "rgba(8, 0, 25, 0.15)",
+              "rgba(8, 0, 25, 0.65)",
+              "#080019",
+              "#080019",
+            ]}
+            locations={[0, 0.4, 0.65, 0.85, 1]}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 0, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+      </View>
+
+      <View style={[styles.container, { backgroundColor: "transparent" }]}>
         <Pressable
           style={({ pressed }) => [
             styles.buttonContainer,
