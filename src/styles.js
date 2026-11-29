@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
     paddingTop: 10,
     justifyContent: "space-between",
+    backgroundColor: "#0A0A0A",
   },
   dayHeader: {
     flexDirection: "row",
@@ -32,7 +33,7 @@ const styles = StyleSheet.create({
   },
   eventText: {
     fontSize: 12,
-    color: "#333",
+    color: "",
     fontWeight: "bold",
   },
   listStyle: {
