@@ -337,23 +337,9 @@ export default function CalenderScreen({ route, navigation }) {
               `${cornerColor}33`,
               "rgba(8, 0, 25, 0)",
             ]}
-            locations={[0, 0.25, 0.55, 0.85]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 1, y: 1 }}
-            style={StyleSheet.absoluteFill}
-          />
-
-          <LinearGradient
-            colors={[
-              "rgba(8, 0, 25, 0)",
-              "rgba(8, 0, 25, 0.15)",
-              "rgba(8, 0, 25, 0.65)",
-              "#080019",
-              "#080019",
-            ]}
-            locations={[0, 0.4, 0.65, 0.85, 1]}
-            start={{ x: 0, y: 0 }}
-            end={{ x: 0, y: 1 }}
+            locations={[0, 0.2, 0.4, 0.65]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
             style={StyleSheet.absoluteFill}
           />
         </View>
