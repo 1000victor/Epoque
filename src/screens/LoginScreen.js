@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     textShadowRadius: 6,
   },
   input: {
-    height: 30,
+    height: 40,
     marginBottom: 12,
     paddingHorizontal: 8,
     borderRadius: 20,
