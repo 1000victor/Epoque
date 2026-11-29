@@ -20,6 +20,7 @@ import * as SQLite from "expo-sqlite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as Location from "expo-location";
 
 export default function EditEventScreen({ navigation, route }) {
   const { dateString } = route.params;
@@ -239,9 +240,37 @@ export default function EditEventScreen({ navigation, route }) {
           coords = { latitude: lat, longitude: lon };
         }
       }
+      if (mode === "camera" && !coords) {
+        try {
+          const { status } = await Location.requestForegroundPermissionsAsync();
+          if (status === "granted") {
+            const location = await Location.getCurrentPositionAsync({});
+            coords = {
+              latitude: location.coords.latitude,
+              longitude: location.coords.longitude,
+            };
+          }
+        } catch (error) {
+          console.error("Could not fetch fallback location:", error);
+        }
+      }
       addImage(asset, coords);
     }
   };
+
+  useEffect(() => {
+    if (!lastAddedCoord || !mapRef.current) return;
+
+    mapRef.current.animateToRegion(
+      {
+        latitude: lastAddedCoord.latitude,
+        longitude: lastAddedCoord.longitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      },
+      500,
+    );
+  }, [lastAddedCoord]);
 
   return (
     <LinearGradient
