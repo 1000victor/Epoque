@@ -246,7 +246,10 @@ export default function EditEventScreen({ navigation, route }) {
           if (status === "granted") {
             const lastKnown = await Location.getLastKnownPositionAsync();
             const location =
-              lastKnown ?? (await Location.getCurrentPositionAsync({}));
+              lastKnown ??
+              (await Location.getCurrentPositionAsync({
+                accuracy: Location.Accuracy.Balanced,
+              }));
             coords = {
               latitude: location.coords.latitude,
               longitude: location.coords.longitude,
