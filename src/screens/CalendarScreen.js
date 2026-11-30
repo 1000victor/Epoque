@@ -10,6 +10,8 @@ import {
   Pressable,
   FlatList,
   Modal,
+  AppState,
+  StyleSheet,
 } from "react-native";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import * as Location from "expo-location";
@@ -20,8 +22,24 @@ import { resolveWebView } from "expo/src/dom/webview-wrapper.ts";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+function getTimeGradient() {
+  const hour = new Date().getHours();
+
+  if (hour >= 5 && hour < 10) {
+    return "#D98A55";
+  } else if (hour >= 10 && hour < 16) {
+    return "#426DCC";
+  } else if (hour >= 16 && hour < 20) {
+    return "#C45B68";
+  } else {
+    return "#6551B8";
+  }
+}
+
 export default function CalenderScreen({ route, navigation }) {
   const user = route.params?.foundUser;
+  const [cornerColor, setCornerColor] = useState(getTimeGradient);
+
   const [sunday, setSunday] = useState(() => {
     const date = new Date();
     date.setDate(date.getDate() - date.getDay());
@@ -39,6 +57,27 @@ export default function CalenderScreen({ route, navigation }) {
   const [datePickerDate, setDatePickerDate] = useState(() => {
     return new Date(sunday);
   });
+
+  useEffect(() => {
+    const updateGradient = () => {
+      setCornerColor(getTimeGradient());
+    };
+
+    updateGradient();
+
+    const interval = setInterval(updateGradient, 60000);
+
+    const subscription = AppState.addEventListener("change", (state) => {
+      if (state === "active") {
+        updateGradient();
+      }
+    });
+
+    return () => {
+      clearInterval(interval);
+      subscription.remove();
+    };
+  }, []);
 
   // Weather codes provided by openmeteo api
   const weatherCode = {
@@ -213,8 +252,10 @@ export default function CalenderScreen({ route, navigation }) {
         );
       `);
           const dbImages = await db.getAllAsync(
-            `SELECT * FROM images WHERE dateString IN (${dateStrings.map(() => "?").join(",")})`,
-            dateStrings,
+            `SELECT * FROM images WHERE dateString IN (${dateStrings
+              .map(() => "?")
+              .join(",")})`,
+            dateStrings
           );
 
           const imagesMap = {};
@@ -231,7 +272,7 @@ export default function CalenderScreen({ route, navigation }) {
         }
       };
       loadWeek();
-    }, [sunday]),
+    }, [sunday])
   );
 
   // Load weather prediction array for next 7 days on mount
@@ -265,115 +306,134 @@ export default function CalenderScreen({ route, navigation }) {
   }, []);
 
   return (
-    <LinearGradient
-      colors={["#a32540", "#ff00f7", "#5747ec"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 0 }}
-      style={{ flex: 1 }}
+    <SafeAreaView
+      edges={["bottom"]}
+      style={{ flex: 1, backgroundColor: "#080019" }}
     >
-      <LinearGradient
-        colors={["#1a0036", "#ffffff00", "#1a0036"]}
-        start={{ x: 0, y: 0.27 }}
-        end={{ x: 0, y: 0.66 }}
-        style={{ flex: 1 }}
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "65%",
+        }}
       >
-        <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
-          <View style={styles.container}>
-            <Pressable
-              style={({ pressed }) => [
-                styles.buttonContainer,
-                { width: null },
-                pressed && { backgroundColor: "#34148b" },
-              ]}
-              onPress={() => {
-                setDatePickerDate(sunday);
-                setShowDatePicker(true);
-              }}
-            >
-              <Text style={styles.dateRangeText}>
-                {weekdays[0].toDateString() +
-                  " - " +
-                  weekdays[6].toDateString()}
-              </Text>
-            </Pressable>
-            <View style={{ gap: 10, padding: 15 }}>
-              {[0, 2, 4].map((startIdx) => (
-                <View key={startIdx} style={{ flexDirection: "row", gap: 20 }}>
-                  {renderDayCard(weekdays[startIdx])}
-                  {renderDayCard(weekdays[1 + startIdx])}
-                </View>
-              ))}
-              {renderDayCard(weekdays[6], { isSaturday: true })}
+        <View
+          pointerEvents="none"
+          style={{
+            position: "absolute",
+            top: 0,
+            left: 0,
+            right: 0,
+            bottom: 0,
+          }}
+        >
+          <LinearGradient
+            colors={[
+              `${cornerColor}CC`,
+              `${cornerColor}88`,
+              `${cornerColor}33`,
+              "rgba(8, 0, 25, 0)",
+            ]}
+            locations={[0, 0.2, 0.4, 0.65]}
+            start={{ x: 0.5, y: 0 }}
+            end={{ x: 0.5, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+      </View>
+
+      <View style={[styles.container, { backgroundColor: "transparent" }]}>
+        <Pressable
+          style={({ pressed }) => [
+            styles.buttonContainer,
+            { width: null },
+            pressed && { backgroundColor: "#34148b" },
+          ]}
+          onPress={() => {
+            setDatePickerDate(sunday);
+            setShowDatePicker(true);
+          }}
+        >
+          <Text style={styles.dateRangeText}>
+            {weekdays[0].toDateString() + " - " + weekdays[6].toDateString()}
+          </Text>
+        </Pressable>
+        <View style={{ gap: 10, padding: 15 }}>
+          {[0, 2, 4].map((startIdx) => (
+            <View key={startIdx} style={{ flexDirection: "row", gap: 20 }}>
+              {renderDayCard(weekdays[startIdx])}
+              {renderDayCard(weekdays[1 + startIdx])}
             </View>
-            <Pressable
-              onPress={() => updateSunday("prev")}
-              style={({ pressed }) => [
-                styles.navArrow,
-                { left: 4 },
-                {
-                  backgroundColor: pressed ? "#34148b" : "#242424bd",
-                },
-              ]}
-            >
-              <Text style={styles.navArrowText}>{"<"}</Text>
-            </Pressable>
-            <Pressable
-              onPress={() => updateSunday("next")}
-              style={({ pressed }) => [
-                styles.navArrow,
-                { right: 4 },
-                {
-                  backgroundColor: pressed ? "#34148b" : "#242424bd",
-                },
-              ]}
-            >
-              <Text style={styles.navArrowText}>{">"}</Text>
-            </Pressable>
-            {showDatePicker && Platform.OS === "android" && (
-              <DateTimePicker
-                testID="dateTimePicker"
-                value={datePickerDate}
-                mode="date"
-                is24Hour={true}
-                display="default"
-                onChange={datePicker}
-              />
-            )}
-            {showDatePicker && Platform.OS === "ios" && (
-              <Modal
-                visible={showDatePicker}
-                transparent={true}
-                animationType="fade"
-                onRequestClose={() => setShowDatePicker(false)}
-              >
-                <View style={styles.iosModalDim}>
-                  <View style={styles.iosModalCard}>
-                    <DateTimePicker
-                      testID="dateTimePicker"
-                      value={datePickerDate}
-                      mode="date"
-                      is24Hour={true}
-                      display="inline"
-                      themeVariant="dark"
-                      onChange={(event, selectedDate) => {
-                        if (selectedDate) {
-                          setDatePickerDate(selectedDate);
-                        }
-                        datePicker(event, selectedDate);
-                      }}
-                    />
-                    <Button
-                      title="Done"
-                      onPress={() => setShowDatePicker(false)}
-                    />
-                  </View>
-                </View>
-              </Modal>
-            )}
-            <StatusBar style="auto" />
-          </View>
-        </SafeAreaView>
-      </LinearGradient>
-    </LinearGradient>
+          ))}
+          {renderDayCard(weekdays[6], { isSaturday: true })}
+        </View>
+        <Pressable
+          onPress={() => updateSunday("prev")}
+          style={({ pressed }) => [
+            styles.navArrow,
+            { left: 4 },
+            {
+              backgroundColor: pressed ? "#34148b" : "#242424bd",
+            },
+          ]}
+        >
+          <Text style={styles.navArrowText}>{"◀"}</Text>
+        </Pressable>
+        <Pressable
+          onPress={() => updateSunday("next")}
+          style={({ pressed }) => [
+            styles.navArrow,
+            { right: 4 },
+            {
+              backgroundColor: pressed ? "#34148b" : "#242424bd",
+            },
+          ]}
+        >
+          <Text style={styles.navArrowText}>{"▶"}</Text>
+        </Pressable>
+        {showDatePicker && Platform.OS === "android" && (
+          <DateTimePicker
+            testID="dateTimePicker"
+            value={datePickerDate}
+            mode="date"
+            is24Hour={true}
+            display="default"
+            onChange={datePicker}
+          />
+        )}
+        {showDatePicker && Platform.OS === "ios" && (
+          <Modal
+            visible={showDatePicker}
+            transparent={true}
+            animationType="fade"
+            onRequestClose={() => setShowDatePicker(false)}
+          >
+            <View style={styles.iosModalDim}>
+              <View style={styles.iosModalCard}>
+                <DateTimePicker
+                  testID="dateTimePicker"
+                  value={datePickerDate}
+                  mode="date"
+                  is24Hour={true}
+                  display="inline"
+                  themeVariant="dark"
+                  onChange={(event, selectedDate) => {
+                    if (selectedDate) {
+                      setDatePickerDate(selectedDate);
+                    }
+                    datePicker(event, selectedDate);
+                  }}
+                />
+                <Button title="Done" onPress={() => setShowDatePicker(false)} />
+              </View>
+            </View>
+          </Modal>
+        )}
+        <StatusBar style="auto" />
+      </View>
+    </SafeAreaView>
   );
 }

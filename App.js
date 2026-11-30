@@ -13,10 +13,20 @@ export default function App() {
   return (
     <ActionSheetProvider>
       <NavigationContainer>
-        <Stack.Navigator initialRouteName="LoginScreen">
+        <Stack.Navigator
+          initialRouteName="LoginScreen"
+          screenOptions={{
+            headerStyle: { backgroundColor: "#000000" },
+            headerTintColor: "#ffffff",
+          }}
+        >
           {/*Mainly to not need to login each time*/}
           {/* <Stack.Navigator initialRouteName="CalendarScreen"> */}
-          <Stack.Screen name="LoginScreen" component={LoginScreen} />
+          <Stack.Screen
+            name="LoginScreen"
+            component={LoginScreen}
+            options={{ headerShown: false }}
+          />
           <Stack.Screen name="RegisterScreen" component={RegisterScreen} />
           <Stack.Screen
             name="CalendarScreen"

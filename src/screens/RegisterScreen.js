@@ -26,7 +26,7 @@ export default function LoginScreen({ navigation }) {
       const response = await createUserWithEmailAndPassword(
         auth,
         email,
-        password,
+        password
       );
 
       console.log(response);
@@ -52,72 +52,69 @@ export default function LoginScreen({ navigation }) {
   }
 
   return (
-    <LinearGradient
-      colors={["#a32540", "#ff00f7", "#5747ec"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 0 }}
-      style={{ flex: 1 }}
-    >
-      <LinearGradient
-        colors={["#ffffff00", "#1a0036"]}
-        start={{ x: 0, y: 0 }}
-        end={{ x: 0, y: 0.6 }}
-        style={{ flex: 1 }}
-      >
-        <View style={styles.container}>
-          {/* <Text style={styles.header}>Registration</Text> */}
-          <Text
-            style={[styles.header, { fontWeight: "bold", marginBottom: 12 }]}
-          >
-            Époque
-          </Text>
-          <Text style={[styles.header, { fontSize: 16, fontStyle: "italic" }]}>
-            Register a New Account!
-          </Text>
+    <View style={styles.screen}>
+      <View pointerEvents="none" style={styles.gradientBackground}>
+        <LinearGradient
+          colors={["#8F173B", "#D000D8", "#5142D9"]}
+          locations={[0, 0.52, 1]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 1, y: 0 }}
+          style={StyleSheet.absoluteFill}
+        />
 
-          {/* Email Input */}
-          <TextInput
-            style={styles.input}
-            placeholder="Email"
-            keyboardType="email-address"
-            value={email}
-            onChangeText={setEmail}
-            autoCapitalize="none"
-            placeholderTextColor="#787878"
-          />
+        <LinearGradient
+          colors={["rgba(8, 0, 25, 0)", "rgba(8, 0, 25, 0.2)", "#080019"]}
+          locations={[0, 0.48, 1]}
+          start={{ x: 0, y: 0 }}
+          end={{ x: 0, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </View>
 
-          {/* Password Input */}
-          <TextInput
-            style={styles.input}
-            placeholder="Password"
-            secureTextEntry={true} // hides text for security (dots/asterisks)
-            value={password}
-            onChangeText={setPassword}
-            placeholderTextColor="#787878"
-          />
+      <View style={styles.container}>
+        <Text style={[styles.header, { fontWeight: "bold", marginBottom: 12 }]}>
+          Époque
+        </Text>
 
-          {/* Action Buttons */}
+        <Text style={[styles.header, { fontSize: 16, fontStyle: "italic" }]}>
+          Register a New Account!
+        </Text>
 
-          <View style={styles.buttonContainer}>
-            {/* <Button title="Sign Up" onPress={handleSignUp} color="white" /> */}
-            <Pressable onPress={handleSignUp}>
-              <Text
-                style={[
-                  {
-                    color: "white",
-                    textAlign: "center",
-                    padding: 7,
-                    fontWeight: "bold",
-                  },
-                ]}
-              >
-                Sign Up
-              </Text>
-            </Pressable>
-          </View>
+        <TextInput
+          style={styles.input}
+          placeholder="Email"
+          keyboardType="email-address"
+          value={email}
+          onChangeText={setEmail}
+          autoCapitalize="none"
+          placeholderTextColor="#787878"
+        />
+
+        <TextInput
+          style={styles.input}
+          placeholder="Password"
+          secureTextEntry={true}
+          value={password}
+          onChangeText={setPassword}
+          placeholderTextColor="#787878"
+        />
+
+        <View style={styles.buttonContainer}>
+          <Pressable onPress={handleSignUp}>
+            <Text
+              style={{
+                color: "white",
+                textAlign: "center",
+                padding: 7,
+                fontWeight: "bold",
+              }}
+            >
+              Sign Up
+            </Text>
+          </Pressable>
         </View>
-      </LinearGradient>
-    </LinearGradient>
+      </View>
+    </View>
   );
 }
 
@@ -129,30 +126,33 @@ const styles = StyleSheet.create({
     // backgroundColor: "#0F0F0F",
   },
   header: {
-    fontSize: 42,
+    fontSize: 50,
     marginBottom: 24,
     textAlign: "center",
     color: "white",
+    fontFamily: "Caveat",
+    textShadowColor: "rgba(0, 0, 0)",
+    textShadowOffset: { width: 2, height: 2 },
+    textShadowRadius: 6,
   },
   input: {
     height: 40,
-    borderColor: "white",
-    borderWidth: 1,
     marginBottom: 12,
     paddingHorizontal: 8,
-    borderRadius: 4,
-    backgroundColor: "#1D1D1D",
+    borderRadius: 20,
+    backgroundColor: "rgba(0, 0, 0, 0.60)",
     color: "white",
+    paddingLeft: 20,
   },
   buttonContainer: {
     marginTop: 15,
     marginBottom: 15,
     padding: 5,
-    borderColor: "white",
+    borderColor: "rgba(105, 105, 105, 0.19)",
     borderWidth: 1,
     color: "white",
     borderRadius: 40,
-    backgroundColor: "#1D1D1D",
+    backgroundColor: "rgba(105, 105, 105, 0.17)",
     width: 200,
     alignSelf: "center",
   },
@@ -170,5 +170,17 @@ const styles = StyleSheet.create({
     color: "white",
     textAlign: "center",
     alignSelf: "center",
+  },
+  screen: {
+    flex: 1,
+    backgroundColor: "#080019",
+  },
+
+  gradientBackground: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: "68%",
   },
 });

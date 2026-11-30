@@ -20,6 +20,7 @@ import * as SQLite from "expo-sqlite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
+import * as Location from "expo-location";
 
 export default function EditEventScreen({ navigation, route }) {
   const { dateString } = route.params;
@@ -62,7 +63,7 @@ export default function EditEventScreen({ navigation, route }) {
         `);
         const eventImages = await db.getAllAsync(
           "SELECT * FROM images WHERE dateString = ?",
-          [dateString],
+          [dateString]
         );
         setImages(
           eventImages.map((img) => ({
@@ -72,7 +73,7 @@ export default function EditEventScreen({ navigation, route }) {
               img.latitude != null && img.longitude != null
                 ? { latitude: img.latitude, longitude: img.longitude }
                 : null,
-          })),
+          }))
         );
       } catch (error) {
         console.error("Failed to load event data:", error);
@@ -105,7 +106,7 @@ export default function EditEventScreen({ navigation, route }) {
     try {
       await AsyncStorage.setItem(
         `${dateString}`,
-        JSON.stringify({ title, notes }),
+        JSON.stringify({ title, notes })
       );
 
       const db = await SQLite.openDatabaseAsync("events.db");
@@ -133,7 +134,7 @@ export default function EditEventScreen({ navigation, route }) {
               img.uri,
               img.coords?.latitude ?? null,
               img.coords?.longitude ?? null,
-            ],
+            ]
           );
         }
       });
@@ -171,7 +172,7 @@ export default function EditEventScreen({ navigation, route }) {
   for (let i = 1; i < imagesWithCoords.length; i++) {
     totalDistanceMeters += getDistanceMeters(
       imagesWithCoords[i - 1].coords,
-      imagesWithCoords[i].coords,
+      imagesWithCoords[i].coords
     );
   }
 
@@ -206,7 +207,7 @@ export default function EditEventScreen({ navigation, route }) {
         } else if (buttonIndex === 1) {
           pickImage("gallery");
         }
-      },
+      }
     );
   };
 
@@ -222,8 +223,9 @@ export default function EditEventScreen({ navigation, route }) {
       if (!permission.granted) return;
       result = await ImagePicker.launchCameraAsync(options);
     } else {
-      const permission =
-        await ImagePicker.requestMediaLibraryPermissionsAsync(true);
+      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync(
+        true
+      );
       if (!permission.granted) return;
       result = await ImagePicker.launchImageLibraryAsync(options);
     }
@@ -239,218 +241,234 @@ export default function EditEventScreen({ navigation, route }) {
           coords = { latitude: lat, longitude: lon };
         }
       }
+      if (mode === "camera" && !coords) {
+        try {
+          const { status } = await Location.requestForegroundPermissionsAsync();
+          if (status === "granted") {
+            const location = await Location.getCurrentPositionAsync({});
+            coords = {
+              latitude: location.coords.latitude,
+              longitude: location.coords.longitude,
+            };
+          }
+        } catch (error) {
+          console.error("Could not fetch fallback location:", error);
+        }
+      }
       addImage(asset, coords);
     }
   };
 
+  useEffect(() => {
+    if (!lastAddedCoord || !mapRef.current) return;
+
+    mapRef.current.animateToRegion(
+      {
+        latitude: lastAddedCoord.latitude,
+        longitude: lastAddedCoord.longitude,
+        latitudeDelta: 0.01,
+        longitudeDelta: 0.01,
+      },
+      500
+    );
+  }, [lastAddedCoord]);
+
   return (
-    <LinearGradient
-      colors={["#a32540", "#ff00f7", "#5747ec"]}
-      start={{ x: 0, y: 0 }}
-      end={{ x: 1, y: 0 }}
-      style={{ flex: 1 }}
+    <SafeAreaView
+      edges={["bottom"]}
+      style={{ flex: 1, backgroundColor: "#0A0A0A" }}
     >
-      <LinearGradient
-        colors={["#1a0036", "#ffffff00", "#1a0036"]}
-        start={{ x: 0, y: 0.27 }}
-        end={{ x: 0, y: 0.66 }}
+      <KeyboardAvoidingView
         style={{ flex: 1 }}
+        behavior={Platform.OS === "ios" ? "padding" : "height"}
+        keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
       >
-        <SafeAreaView edges={["bottom"]} style={{ flex: 1 }}>
-          <KeyboardAvoidingView
-            style={{ flex: 1 }}
-            behavior={Platform.OS === "ios" ? "padding" : "height"}
-            keyboardVerticalOffset={Platform.OS === "ios" ? 80 : 0}
-          >
-            <View style={[styles.container]}>
-              <ScrollView
-                contentContainerStyle={{ gap: 10, paddingBottom: 60 }}
+        <View style={[styles.container]}>
+          <ScrollView contentContainerStyle={{ gap: 10, paddingBottom: 60 }}>
+            <Text
+              style={[styles.eventDayText, { fontSize: 20, color: "#eee" }]}
+            >
+              {date.toDateString()}
+            </Text>
+            <View
+              style={{
+                flexDirection: "row",
+                alignItems: "center",
+                justifyContent: "space-around",
+              }}
+            >
+              <Text
+                style={{
+                  fontWeight: "bold",
+                  color: "#eee",
+                }}
               >
-                <Text
-                  style={[styles.eventDayText, { fontSize: 20, color: "#eee" }]}
-                >
-                  {date.toDateString()}
-                </Text>
-                <View
-                  style={{
-                    flexDirection: "row",
-                    alignItems: "center",
-                    justifyContent: "space-around",
-                  }}
-                >
-                  <Text style={{ fontWeight: "bold", color: "#eee" }}>
-                    Title:{" "}
-                  </Text>
-                  <TextInput
-                    style={[styles.textinput, { flex: 1 }]}
-                    onChangeText={(text) => {
-                      setTitle(text);
-                    }}
-                    value={title}
-                    placeholderTextColor={"#bbb"}
-                    placeholder="Enter event title"
-                  />
-                </View>
-                {images.length > 0 ? (
-                  <FlatList
-                    data={images}
-                    horizontal
-                    keyExtractor={(item) => item.id.toString()}
-                    renderItem={({ item }) => (
-                      <View style={[styles.imageContainer]}>
-                        <Image
-                          source={{ uri: item.uri }}
-                          style={styles.image}
-                        />
-                        <Pressable
-                          onPress={() => deleteImage(item.id)}
-                          style={({ pressed }) => ({
-                            position: "absolute",
-                            top: 4,
-                            right: 4,
-                            alignSelf: "flex-end",
-                            width: 22,
-                            height: 22,
-                            borderRadius: 11,
-                            backgroundColor: pressed
-                              ? "rgba(0, 0, 0, 0.85)"
-                              : "rgba(0, 0, 0, 0.65)",
-                            alignItems: "center",
-                            justifyContent: "center",
-                          })}
-                        >
-                          <Text
-                            style={{
-                              color: "#ffffff",
-                              includeFontPadding: false,
-                              fontWeight: "bold",
-                            }}
-                          >
-                            x
-                          </Text>
-                        </Pressable>
-                      </View>
-                    )}
-                    style={styles.listStyle}
-                  />
-                ) : (
-                  <Text style={{ color: "#eee" }}>No images added yet.</Text>
-                )}
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.buttonContainer,
-                    pressed && { backgroundColor: "#34148b" },
-                  ]}
-                  onPress={showActionSheet}
-                >
-                  <Text
-                    style={[
-                      {
-                        color: "white",
-                        textAlign: "center",
-                        padding: 7,
-                        fontWeight: "bold",
-                      },
-                    ]}
-                  >
-                    Add image
-                  </Text>
-                </Pressable>
-                {lastAddedCoord && (
-                  <View>
-                    <MapView
-                      style={styles.map}
-                      ref={mapRef}
-                      initialRegion={{
-                        latitude: lastAddedCoord.latitude,
-                        longitude: lastAddedCoord.longitude,
-                        latitudeDelta: 0.01,
-                        longitudeDelta: 0.01,
-                      }}
-                      showsMyLocationButton
-                      showsUserLocation
-                    >
-                      {imagesWithCoords.flatMap((img) => [
-                        <Marker
-                          key={`${img.id}-pin`}
-                          coordinate={{
-                            latitude: img.coords.latitude,
-                            longitude: img.coords.longitude,
-                          }}
-                        />,
-                        <Marker
-                          key={`${img.id}-photo`}
-                          coordinate={{
-                            latitude: img.coords.latitude,
-                            longitude: img.coords.longitude,
-                          }}
-                          anchor={{ x: 0.5, y: 1.85 }}
-                          tappable={false}
-                        >
-                          <View
-                            style={{
-                              width: 48,
-                              height: 48,
-                              borderRadius: 8,
-                              overflow: "hidden",
-                              borderWidth: 2,
-                              borderColor: "#ffffff",
-                              backgroundColor: "#eee",
-                            }}
-                          >
-                            <Image
-                              source={{ uri: img.uri }}
-                              style={{ width: "100%", height: "100%" }}
-                            />
-                          </View>
-                        </Marker>,
-                      ])}
-                    </MapView>
-                    <View
-                      style={{
-                        borderWidth: 1,
-                        borderColor: "#eee",
-                      }}
+                Title:
+              </Text>
+              <TextInput
+                style={[styles.textinput, { flex: 1 }]}
+                onChangeText={(text) => {
+                  setTitle(text);
+                }}
+                value={title}
+                placeholderTextColor={"#bbb"}
+                placeholder="Enter event title"
+              />
+            </View>
+            {images.length > 0 ? (
+              <FlatList
+                data={images}
+                horizontal
+                keyExtractor={(item) => item.id.toString()}
+                renderItem={({ item }) => (
+                  <View style={[styles.imageContainer]}>
+                    <Image source={{ uri: item.uri }} style={styles.image} />
+                    <Pressable
+                      onPress={() => deleteImage(item.id)}
+                      style={({ pressed }) => ({
+                        position: "absolute",
+                        top: 4,
+                        right: 4,
+                        alignSelf: "flex-end",
+                        width: 22,
+                        height: 22,
+                        borderRadius: 11,
+                        backgroundColor: pressed
+                          ? "rgba(0, 0, 0, 0.85)"
+                          : "rgba(0, 0, 0, 0.65)",
+                        alignItems: "center",
+                        justifyContent: "center",
+                      })}
                     >
                       <Text
                         style={{
-                          padding: 10,
-                          textAlign: "left",
+                          color: "#ffffff",
+                          includeFontPadding: false,
                           fontWeight: "bold",
-                          color: "#eee",
                         }}
                       >
-                        Estimated distance from {imagesWithCoords.length}{" "}
-                        {imagesWithCoords.length === 1 ? "photo" : "photos"}:{" "}
-                        {formatDistance(totalDistanceMeters)}
+                        x
                       </Text>
-                    </View>
+                    </Pressable>
                   </View>
                 )}
-                <Text
-                  style={{
+                style={styles.listStyle}
+              />
+            ) : (
+              <Text style={{ color: "#eee" }}>No images added yet.</Text>
+            )}
+            <Pressable
+              style={({ pressed }) => [
+                styles.buttonContainer,
+                pressed && { backgroundColor: "#34148b" },
+              ]}
+              onPress={showActionSheet}
+            >
+              <Text
+                style={[
+                  {
+                    color: "white",
                     textAlign: "center",
+                    padding: 7,
                     fontWeight: "bold",
-                    color: "#eee",
+                  },
+                ]}
+              >
+                Add image
+              </Text>
+            </Pressable>
+            {lastAddedCoord && (
+              <View>
+                <MapView
+                  style={styles.map}
+                  ref={mapRef}
+                  initialRegion={{
+                    latitude: lastAddedCoord.latitude,
+                    longitude: lastAddedCoord.longitude,
+                    latitudeDelta: 0.01,
+                    longitudeDelta: 0.01,
+                  }}
+                  showsMyLocationButton
+                  showsUserLocation
+                >
+                  {imagesWithCoords.flatMap((img) => [
+                    <Marker
+                      key={`${img.id}-pin`}
+                      coordinate={{
+                        latitude: img.coords.latitude,
+                        longitude: img.coords.longitude,
+                      }}
+                    />,
+                    <Marker
+                      key={`${img.id}-photo`}
+                      coordinate={{
+                        latitude: img.coords.latitude,
+                        longitude: img.coords.longitude,
+                      }}
+                      anchor={{ x: 0.5, y: 1.85 }}
+                      tappable={false}
+                    >
+                      <View
+                        style={{
+                          width: 48,
+                          height: 48,
+                          borderRadius: 8,
+                          overflow: "hidden",
+                          borderWidth: 2,
+                          borderColor: "#ffffff",
+                          backgroundColor: "#eee",
+                        }}
+                      >
+                        <Image
+                          source={{ uri: img.uri }}
+                          style={{ width: "100%", height: "100%" }}
+                        />
+                      </View>
+                    </Marker>,
+                  ])}
+                </MapView>
+                <View
+                  style={{
+                    borderWidth: 1,
+                    borderColor: "#eee",
                   }}
                 >
-                  Notes:
-                </Text>
-                <TextInput
-                  multiline={true}
-                  style={[styles.textinput, { height: 200 }]}
-                  onChangeText={(text) => {
-                    setNotes(text);
-                  }}
-                  value={notes}
-                  placeholderTextColor={"#bbb"}
-                  placeholder="Enter event notes"
-                />
-              </ScrollView>
-            </View>
-          </KeyboardAvoidingView>
-        </SafeAreaView>
-      </LinearGradient>
-    </LinearGradient>
+                  <Text
+                    style={{
+                      padding: 10,
+                      textAlign: "left",
+                      fontWeight: "bold",
+                      color: "#eee",
+                    }}
+                  >
+                    Estimated distance from {imagesWithCoords.length}{" "}
+                    {imagesWithCoords.length === 1 ? "photo" : "photos"}:{" "}
+                    {formatDistance(totalDistanceMeters)}
+                  </Text>
+                </View>
+              </View>
+            )}
+            <Text
+              style={{
+                fontWeight: "bold",
+                color: "#eee",
+              }}
+            >
+              Notes:
+            </Text>
+            <TextInput
+              multiline={true}
+              style={[styles.textinput, { height: 200 }]}
+              onChangeText={(text) => {
+                setNotes(text);
+              }}
+              value={notes}
+              placeholderTextColor={"#bbb"}
+              placeholder="Enter event notes"
+            />
+          </ScrollView>
+        </View>
+      </KeyboardAvoidingView>
+    </SafeAreaView>
   );
 }

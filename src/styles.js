@@ -8,6 +8,7 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
     paddingTop: 10,
     justifyContent: "space-between",
+    backgroundColor: "#0A0A0A",
   },
   dayHeader: {
     flexDirection: "row",
@@ -32,7 +33,7 @@ const styles = StyleSheet.create({
   },
   eventText: {
     fontSize: 12,
-    color: "#333",
+    color: "",
     fontWeight: "bold",
   },
   listStyle: {
@@ -70,11 +71,11 @@ const styles = StyleSheet.create({
   },
   buttonContainer: {
     padding: 5,
-    borderColor: "white",
+    borderColor: "rgba(255,255,255,0.27)",
     borderWidth: 1,
     color: "white",
     borderRadius: 40,
-    backgroundColor: "#1D1D1D",
+    backgroundColor: "rgba(0,0,0,0.27)",
     width: 200,
     alignSelf: "center",
   },
