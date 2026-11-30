@@ -63,7 +63,7 @@ export default function EditEventScreen({ navigation, route }) {
         `);
         const eventImages = await db.getAllAsync(
           "SELECT * FROM images WHERE dateString = ?",
-          [dateString]
+          [dateString],
         );
         setImages(
           eventImages.map((img) => ({
@@ -73,7 +73,7 @@ export default function EditEventScreen({ navigation, route }) {
               img.latitude != null && img.longitude != null
                 ? { latitude: img.latitude, longitude: img.longitude }
                 : null,
-          }))
+          })),
         );
       } catch (error) {
         console.error("Failed to load event data:", error);
@@ -106,7 +106,7 @@ export default function EditEventScreen({ navigation, route }) {
     try {
       await AsyncStorage.setItem(
         `${dateString}`,
-        JSON.stringify({ title, notes })
+        JSON.stringify({ title, notes }),
       );
 
       const db = await SQLite.openDatabaseAsync("events.db");
@@ -134,7 +134,7 @@ export default function EditEventScreen({ navigation, route }) {
               img.uri,
               img.coords?.latitude ?? null,
               img.coords?.longitude ?? null,
-            ]
+            ],
           );
         }
       });
@@ -172,7 +172,7 @@ export default function EditEventScreen({ navigation, route }) {
   for (let i = 1; i < imagesWithCoords.length; i++) {
     totalDistanceMeters += getDistanceMeters(
       imagesWithCoords[i - 1].coords,
-      imagesWithCoords[i].coords
+      imagesWithCoords[i].coords,
     );
   }
 
@@ -207,7 +207,7 @@ export default function EditEventScreen({ navigation, route }) {
         } else if (buttonIndex === 1) {
           pickImage("gallery");
         }
-      }
+      },
     );
   };
 
@@ -223,9 +223,8 @@ export default function EditEventScreen({ navigation, route }) {
       if (!permission.granted) return;
       result = await ImagePicker.launchCameraAsync(options);
     } else {
-      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync(
-        true
-      );
+      const permission =
+        await ImagePicker.requestMediaLibraryPermissionsAsync(true);
       if (!permission.granted) return;
       result = await ImagePicker.launchImageLibraryAsync(options);
     }
@@ -245,7 +244,12 @@ export default function EditEventScreen({ navigation, route }) {
         try {
           const { status } = await Location.requestForegroundPermissionsAsync();
           if (status === "granted") {
-            const location = await Location.getCurrentPositionAsync({});
+            const lastKnown = await Location.getLastKnownPositionAsync();
+            const location =
+              lastKnown ??
+              (await Location.getCurrentPositionAsync({
+                accuracy: Location.Accuracy.Balanced,
+              }));
             coords = {
               latitude: location.coords.latitude,
               longitude: location.coords.longitude,
@@ -269,7 +273,7 @@ export default function EditEventScreen({ navigation, route }) {
         latitudeDelta: 0.01,
         longitudeDelta: 0.01,
       },
-      500
+      500,
     );
   }, [lastAddedCoord]);
 
@@ -290,31 +294,24 @@ export default function EditEventScreen({ navigation, route }) {
             >
               {date.toDateString()}
             </Text>
-            <View
+            <Text
               style={{
-                flexDirection: "row",
-                alignItems: "center",
-                justifyContent: "space-around",
+                fontWeight: "bold",
+                color: "#eee",
               }}
             >
-              <Text
-                style={{
-                  fontWeight: "bold",
-                  color: "#eee",
-                }}
-              >
-                Title:
-              </Text>
-              <TextInput
-                style={[styles.textinput, { flex: 1 }]}
-                onChangeText={(text) => {
-                  setTitle(text);
-                }}
-                value={title}
-                placeholderTextColor={"#bbb"}
-                placeholder="Enter event title"
-              />
-            </View>
+              Title:
+            </Text>
+            <TextInput
+              style={[styles.textinput, { flex: 1 }]}
+              onChangeText={(text) => {
+                setTitle(text);
+              }}
+              value={title}
+              placeholderTextColor={"#bbb"}
+              placeholder="Enter event title"
+            />
+            {/* </View> */}
             {images.length > 0 ? (
               <FlatList
                 data={images}
