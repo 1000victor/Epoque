@@ -18,7 +18,7 @@ import * as Location from "expo-location";
 import { useFocusEffect } from "@react-navigation/native";
 import * as SQLite from "expo-sqlite";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { resolveWebView } from "expo/src/dom/webview-wrapper.ts";
+
 import { LinearGradient } from "expo-linear-gradient";
 import { SafeAreaView } from "react-native-safe-area-context";
 

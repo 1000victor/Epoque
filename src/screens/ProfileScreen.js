@@ -1,4 +1,4 @@
-import { View, Image, Text, Pressable } from "react-native";
+import { View, Image, Text, Pressable, StyleSheet } from "react-native";
 import { useState, useEffect } from "react";
 import styles from "../styles";
 import * as ImagePicker from "expo-image-picker";
@@ -6,11 +6,26 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { firebase_auth } from "../firebaseConfig";
 import * as SQLite from "expo-sqlite";
+import { LinearGradient } from "expo-linear-gradient";
 
 export default function ProfileScreen({ navigation }) {
   const [profilePic, setProfilePic] = useState(null);
   const [memory, setMemory] = useState(null);
+  const cornerColor = getTimeGradient();
 
+  function getTimeGradient() {
+    const hour = new Date().getHours();
+
+    if (hour >= 5 && hour < 10) {
+      return "#D98A55";
+    } else if (hour >= 10 && hour < 16) {
+      return "#426DCC";
+    } else if (hour >= 16 && hour < 20) {
+      return "#C45B68";
+    } else {
+      return "#6551B8";
+    }
+  }
   // Load stored data on mount
   useEffect(() => {
     const loadProfile = async () => {
@@ -63,9 +78,39 @@ export default function ProfileScreen({ navigation }) {
       edges={["bottom"]}
       style={{ flex: 1, backgroundColor: "#0A0A0A" }}
     >
+      <View
+        pointerEvents="none"
+        style={{
+          position: "absolute",
+          top: 0,
+          left: 0,
+          right: 0,
+          height: "65%",
+        }}
+      >
+        <LinearGradient
+          colors={[
+            `${cornerColor}CC`,
+            `${cornerColor}88`,
+            `${cornerColor}33`,
+            "rgba(8, 0, 25, 0)",
+          ]}
+          locations={[0, 0.2, 0.4, 0.65]}
+          start={{ x: 0.5, y: 0 }}
+          end={{ x: 0.5, y: 1 }}
+          style={StyleSheet.absoluteFill}
+        />
+      </View>
       {/* mainly not to get the style.js so margin stays consistent on the profile page */}
       <View
-        style={[styles.container, { gap: 3, justifyContent: "flex-start" }]}
+        style={[
+          styles.container,
+          {
+            gap: 3,
+            justifyContent: "flex-start",
+            backgroundColor: "transparent",
+          },
+        ]}
       >
         {/* Profile picture */}
         <View
@@ -117,16 +162,26 @@ export default function ProfileScreen({ navigation }) {
                 dateString: memory.dateString,
               })
             }
-            style={{
-              borderWidth: 1,
-              borderColor: "white",
-              padding: 30,
-              borderRadius: 30,
-              gap: 6,
-            }}
+            style={({ pressed }) => [
+              {
+                backgroundColor: "rgba(0, 0, 0, 0.60)",
+                borderRadius: 20,
+                padding: 16,
+                gap: 4,
+              },
+              pressed && { backgroundColor: "#341293" },
+            ]}
           >
-            <Text style={{ fontWeight: "bold", color: "#eeeeee" }}>
-              Memory:
+            <Text
+              style={{
+                fontWeight: "bold",
+                color: "#C9B8FF",
+                fontSize: 24,
+                letterSpacing: 1.6,
+                padding: 0,
+              }}
+            >
+              MEMORY
             </Text>
             <Text style={{ color: "#eeeeee" }}>
               {new Date(memory.dateString + "T00:00:00").toDateString()}
