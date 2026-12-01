@@ -101,7 +101,7 @@ export default function ProfileScreen({ navigation }) {
             style={{
               color: "white",
               textAlign: "center",
-              padding: 3,
+              padding: 4,
               fontWeight: "bold",
             }}
           >
@@ -121,11 +121,12 @@ export default function ProfileScreen({ navigation }) {
               borderWidth: 1,
               borderColor: "white",
               padding: 30,
-              gap: 2,
+              borderRadius: 30,
+              gap: 6,
             }}
           >
             <Text style={{ fontWeight: "bold", color: "#eeeeee" }}>
-              memory:
+              Memory:
             </Text>
             <Text style={{ color: "#eeeeee" }}>
               {new Date(memory.dateString + "T00:00:00").toDateString()}
