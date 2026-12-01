@@ -308,7 +308,7 @@ export default function EditEventScreen({ navigation, route }) {
               {/* </View> */}
             </View>
 
-            <View style={styles.section}>
+            <View style={styles.sectionp}>
               <Text style={styles.sectionTitle}>Photos</Text>
               {images.length > 0 ? (
                 <FlatList
@@ -458,11 +458,8 @@ export default function EditEventScreen({ navigation, route }) {
               </View>
             )}
 
-            <View style={styles.section}>
+            <View style={styles.sectiono}>
               <Text style={styles.sectionTitle}>Notes</Text>
-              <Text style={styles.sectionSubtitle}>
-                Add details or thoughts about this event
-              </Text>
               <TextInput
                 multiline={true}
                 style={[styles.sectionInput, { height: 200 }]}

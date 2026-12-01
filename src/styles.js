@@ -162,21 +162,34 @@ const styles = StyleSheet.create({
   },
 
   section: {
-    backgroundColor: "rgba(29, 29, 29, 0.85)",
+    backgroundColor: "rgba(27, 27, 27, 0.85)",
     borderRadius: 18,
     padding: 15,
     gap: 12,
   },
 
+  sectionp: {
+    backgroundColor: "rgba(108, 252, 111, 0.85)",
+    borderRadius: 18,
+    padding: 15,
+    gap: 12,
+  },
+
+  sectiono: {
+    backgroundColor: "rgba(94, 61, 255, 0.85)",
+    borderRadius: 18,
+    padding: 15,
+    gap: 12,
+  },
   /* Section */
   sectionTitle: {
-    color: "#E8DDF5",
+    color: "white",
     fontSize: 18,
     fontWeight: "bold",
   },
 
   sectionSubtitle: {
-    color: "#B9A9CC",
+    color: "white",
     fontSize: 13,
   },
 
