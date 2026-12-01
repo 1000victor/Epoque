@@ -105,7 +105,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#242424bd",
   },
   cardText: {
-    color: "#ccc",
+    color: "white",
   },
   regularDayCard: {
     flex: 1,

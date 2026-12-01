@@ -175,7 +175,7 @@ export default function CalenderScreen({ route, navigation }) {
       const code = weatherJSON.daily.weather_code[apiIndex];
       return weatherCode[code] || "Unknown weather";
     }
-    return "No forecast available";
+    return "";
   };
 
   const renderImageCollection = (photos) => {
@@ -214,7 +214,7 @@ export default function CalenderScreen({ route, navigation }) {
         {renderImageCollection(eventImages[dateStr])}
         <View style={styles.cardBlackBar}>
           <Text style={styles.cardText}>
-            {`${dayShort} ${day.getDate()}: ${title}`}
+            {`${dayShort} ${day.getDate()} ${title}`}
           </Text>
           <Text style={styles.cardText}>{getWeatherForDay(day)}</Text>
         </View>
@@ -255,7 +255,7 @@ export default function CalenderScreen({ route, navigation }) {
             `SELECT * FROM images WHERE dateString IN (${dateStrings
               .map(() => "?")
               .join(",")})`,
-            dateStrings,
+            dateStrings
           );
 
           const imagesMap = {};
@@ -272,7 +272,7 @@ export default function CalenderScreen({ route, navigation }) {
         }
       };
       loadWeek();
-    }, [sunday]),
+    }, [sunday])
   );
 
   useEffect(() => {
