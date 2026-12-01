@@ -1,4 +1,5 @@
 import { StyleSheet } from "react-native";
+import { useFonts, Caveat_400Regular } from "@expo-google-fonts/caveat";
 
 const styles = StyleSheet.create({
   container: {
@@ -8,7 +9,7 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
     paddingTop: 10,
     justifyContent: "space-between",
-    backgroundColor: "#0A0A0A",
+    backgroundColor: "rgb(3, 3, 3)",
   },
   dayHeader: {
     flexDirection: "row",
@@ -56,8 +57,7 @@ const styles = StyleSheet.create({
     resizeMode: "cover",
   },
   textinput: {
-    backgroundColor: "#555",
-    borderColor: "#ccc",
+    backgroundColor: "rgba(160, 160, 160, 0.35)",
     borderWidth: 1,
     borderRadius: 8,
     padding: 12,
@@ -155,6 +155,44 @@ const styles = StyleSheet.create({
     textAlign: "center",
     padding: 7,
     fontWeight: "bold",
+  },
+  scrollContent: {
+    gap: 16,
+    paddingBottom: 60,
+  },
+
+  section: {
+    backgroundColor: "rgba(29, 29, 29, 0.85)",
+    borderRadius: 18,
+    padding: 15,
+    gap: 12,
+  },
+
+  /* Section */
+  sectionTitle: {
+    color: "#E8DDF5",
+    fontSize: 18,
+    fontWeight: "bold",
+  },
+
+  sectionSubtitle: {
+    color: "#B9A9CC",
+    fontSize: 13,
+  },
+
+  sectionInput: {
+    backgroundColor: "rgba(160, 160, 160, 0.35)",
+    borderWidth: 1,
+    borderColor: "rgba(255, 255, 255, 0.10)",
+    borderRadius: 12,
+    padding: 12,
+    color: "#eee",
+    fontSize: 14,
+  },
+
+  sectionMap: {
+    borderRadius: 12,
+    overflow: "hidden",
   },
 });
 export default styles;

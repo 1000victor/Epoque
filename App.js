@@ -25,7 +25,7 @@ export default function App() {
           <Stack.Screen
             name="LoginScreen"
             component={LoginScreen}
-            options={{ headerShown: false }}
+            options={{ headerShown: false, title: "Sign Out" }}
           />
           <Stack.Screen name="RegisterScreen" component={RegisterScreen} />
           <Stack.Screen
