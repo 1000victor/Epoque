@@ -5,6 +5,7 @@ import LoginScreen from "./src/screens/LoginScreen";
 import RegisterScreen from "./src/screens/RegisterScreen";
 import CalendarScreen from "./src/screens/CalendarScreen";
 import EditEventScreen from "./src/screens/EditEventScreen";
+import ProfileScreen from "./src/screens/ProfileScreen";
 import { ActionSheetProvider } from "@expo/react-native-action-sheet";
 
 const Stack = createNativeStackNavigator();
@@ -37,6 +38,11 @@ export default function App() {
             name="EditEventScreen"
             component={EditEventScreen}
             options={{ title: "Edit Event" }}
+          />
+          <Stack.Screen
+            name="ProfileScreen"
+            component={ProfileScreen}
+            options={{ title: "Profile" }}
           />
         </Stack.Navigator>
       </NavigationContainer>

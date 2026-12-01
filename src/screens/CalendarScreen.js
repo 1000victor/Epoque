@@ -255,7 +255,7 @@ export default function CalenderScreen({ route, navigation }) {
             `SELECT * FROM images WHERE dateString IN (${dateStrings
               .map(() => "?")
               .join(",")})`,
-            dateStrings
+            dateStrings,
           );
 
           const imagesMap = {};
@@ -272,8 +272,23 @@ export default function CalenderScreen({ route, navigation }) {
         }
       };
       loadWeek();
-    }, [sunday])
+    }, [sunday]),
   );
+
+  useEffect(() => {
+    navigation.setOptions({
+      headerRight: () => (
+        <Pressable
+          onPress={() => navigation.navigate("ProfileScreen")}
+          style={{ marginRight: 12, paddingHorizontal: 10, paddingVertical: 6 }}
+        >
+          <Text style={{ fontWeight: "bold", fontSize: 15, color: "#007AFF" }}>
+            Profile
+          </Text>
+        </Pressable>
+      ),
+    });
+  }, [navigation]);
 
   // Load weather prediction array for next 7 days on mount
   useEffect(() => {
