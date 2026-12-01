@@ -5,6 +5,7 @@ import * as ImagePicker from "expo-image-picker";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { firebase_auth } from "../firebaseConfig";
+import * as SQLite from "expo-sqlite";
 
 export default function ProfileScreen({ navigation }) {
   const [profilePic, setProfilePic] = useState(null);
@@ -29,7 +30,7 @@ export default function ProfileScreen({ navigation }) {
         const parsedText = savedText
           ? JSON.parse(savedText)
           : { title: "", notes: "" };
-        setFlashback({
+        setMemory({
           dateString: dateString,
           title: parsedText.title,
           notes: parsedText.notes,
