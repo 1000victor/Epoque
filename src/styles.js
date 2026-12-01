@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
   },
 
   sectionp: {
-    backgroundColor: "rgba(108, 252, 111, 0.85)",
+    backgroundColor: "rgba(255, 62, 62, 0.85)",
     borderRadius: 18,
     padding: 15,
     gap: 12,
