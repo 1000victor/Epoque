@@ -36,20 +36,25 @@ export default function ProfileScreen({ navigation }) {
         // Pick one event which astleast has one iage
         const db = await SQLite.openDatabaseAsync("events.db");
         const randomImages = await db.getAllAsync(
-          "SELECT dateString FROM images ORDER BY RANDOM() LIMIT 1",
+          "SELECT dateString FROM images ORDER BY RANDOM()",
         );
         if (randomImages.length === 0) return;
-        const dateString = randomImages[0].dateString;
-
-        const savedText = await AsyncStorage.getItem(`${dateString}`);
-        const parsedText = savedText
-          ? JSON.parse(savedText)
-          : { title: "", notes: "" };
-        setMemory({
-          dateString: dateString,
-          title: parsedText.title,
-          notes: parsedText.notes,
-        });
+        const dateStrings = randomImages.map((row) => row.dateString);
+        const entries = await AsyncStorage.multiGet(dateStrings);
+        for (const [dateString, savedText] of entries) {
+          const textData = JSON.parse(savedText);
+          if (
+            textData.title?.trim().length > 0 ||
+            textData.notes?.trim().length > 0
+          ) {
+            setMemory({
+              dateString,
+              title: textData.title ?? "",
+              notes: textData.notes ?? "",
+            });
+            break;
+          }
+        }
       } catch (error) {
         console.error("Failed to load profile data:", error);
       }
