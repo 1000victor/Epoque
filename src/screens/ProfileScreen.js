@@ -115,9 +115,9 @@ export default function ProfileScreen({ navigation }) {
         {/* Profile picture */}
         <View
           style={{
-            width: 120,
-            height: 120,
-            borderRadius: 60,
+            width: 160,
+            height: 160,
+            borderRadius: 80,
             alignSelf: "center",
             overflow: "hidden",
             borderWidth: 2,
@@ -167,7 +167,7 @@ export default function ProfileScreen({ navigation }) {
                 backgroundColor: "rgba(0, 0, 0, 0.60)",
                 borderRadius: 20,
                 padding: 16,
-                gap: 4,
+                gap: 10,
               },
               pressed && { backgroundColor: "#341293" },
             ]}
