@@ -26,13 +26,13 @@ function getTimeGradient() {
   const hour = new Date().getHours();
 
   if (hour >= 5 && hour < 10) {
-    return "#D98A55";
+    return "#8F173B";
   } else if (hour >= 10 && hour < 16) {
-    return "#426DCC";
+    return "#5142D9";
   } else if (hour >= 16 && hour < 20) {
-    return "#C45B68";
+    return "#8F173B";
   } else {
-    return "#6551B8";
+    return "#5142D9";
   }
 }
 
@@ -332,8 +332,8 @@ export default function CalenderScreen({ route, navigation }) {
         >
           <LinearGradient
             colors={[
-              `${cornerColor}CC`,
-              `${cornerColor}88`,
+              `${cornerColor}99`,
+              `${cornerColor}66`,
               `${cornerColor}33`,
               "rgba(8, 0, 25, 0)",
             ]}
